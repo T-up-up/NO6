@@ -29,6 +29,8 @@ import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
 import com.cl.service.TokenService;
+import com.cl.service.JiuzhentongzhiService;
+import com.cl.entity.JiuzhentongzhiEntity;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -47,6 +49,9 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
 
 
 
@@ -149,6 +154,8 @@ public class YishengyuyueController {
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        // 预约成功后立即发送所有后续提醒
+        sendNotifications(yishengyuyue);
         return R.ok();
     }
     
@@ -160,7 +167,63 @@ public class YishengyuyueController {
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        // 预约成功后立即发送所有后续提醒
+        sendNotifications(yishengyuyue);
         return R.ok();
+    }
+    
+    /**
+     * 发送通知
+     */
+    private void sendNotifications(YishengyuyueEntity yishengyuyue) {
+        // 创建通知实体
+        JiuzhentongzhiEntity notification = new JiuzhentongzhiEntity();
+        notification.setTongzhibianhao(String.valueOf(System.currentTimeMillis()));
+        notification.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+        notification.setDianhua(yishengyuyue.getDianhua());
+        notification.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+        notification.setTongzhishijian(new Date());
+        notification.setZhanghao(yishengyuyue.getZhanghao());
+        notification.setShouji(yishengyuyue.getShouji());
+        notification.setTongzhibeizhu("预约成功，请注意按时就诊");
+        notification.setSendStatus("待发送");
+        notification.setSendTimes(0);
+        
+        // 保存通知
+        jiuzhentongzhiService.insert(notification);
+        
+        // 立即发送通知
+        sendNotification(notification);
+        
+        // 可以在这里添加更多后续通知的创建，例如就诊前提醒、就诊后提醒等
+        // 这里仅示例创建一个预约成功通知
+    }
+    
+    /**
+     * 发送单个通知
+     */
+    private void sendNotification(JiuzhentongzhiEntity notification) {
+        try {
+            // 模拟发送通知的逻辑
+            // 这里可以根据实际情况实现短信、邮件等通知方式
+            System.out.println("发送通知：" + notification.getTongzhibianhao() + " 给 " + notification.getZhanghao());
+            
+            // 更新通知状态
+            notification.setSendStatus("已发送");
+            notification.setSendTimes(notification.getSendTimes() + 1);
+            notification.setLastSendTime(new Date());
+            jiuzhentongzhiService.updateById(notification);
+        } catch (Exception e) {
+            // 发送失败，记录错误信息
+            notification.setSendStatus("发送失败");
+            notification.setSendTimes(notification.getSendTimes() + 1);
+            notification.setLastSendTime(new Date());
+            notification.setErrorMessage(e.getMessage());
+            jiuzhentongzhiService.updateById(notification);
+            
+            // 记录系统日志
+            System.err.println("通知发送失败：" + e.getMessage());
+        }
     }
 
 

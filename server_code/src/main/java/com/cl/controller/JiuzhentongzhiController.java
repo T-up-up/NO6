@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.text.ParseException;
 import java.util.*;
+import java.util.Date;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 
@@ -188,6 +189,41 @@ public class JiuzhentongzhiController {
     @SysLog("删除就诊通知")
     public R delete(@RequestBody Long[] ids){
         jiuzhentongzhiService.deleteBatchIds(Arrays.asList(ids));
+        return R.ok();
+    }
+    
+    /**
+     * 重试发送通知
+     */
+    @RequestMapping("/retry")
+    @SysLog("重试发送通知")
+    public R retry(@RequestBody Long[] ids){
+        for(Long id : ids) {
+            JiuzhentongzhiEntity notification = jiuzhentongzhiService.selectById(id);
+            if(notification != null) {
+                try {
+                    // 模拟发送通知的逻辑
+                    System.out.println("手动重试发送通知：" + notification.getTongzhibianhao() + " 给 " + notification.getZhanghao());
+                    
+                    // 更新通知状态
+                    notification.setSendStatus("已发送");
+                    notification.setSendTimes(notification.getSendTimes() + 1);
+                    notification.setLastSendTime(new Date());
+                    notification.setErrorMessage(null);
+                    jiuzhentongzhiService.updateById(notification);
+                } catch (Exception e) {
+                    // 发送失败，更新错误信息
+                    notification.setSendStatus("发送失败");
+                    notification.setSendTimes(notification.getSendTimes() + 1);
+                    notification.setLastSendTime(new Date());
+                    notification.setErrorMessage(e.getMessage());
+                    jiuzhentongzhiService.updateById(notification);
+                    
+                    // 记录系统日志
+                    System.err.println("通知手动重试失败：" + e.getMessage());
+                }
+            }
+        }
         return R.ok();
     }
     
