@@ -139,7 +139,55 @@
 						{{scope.row.tongzhibeizhu}}
 					</template>
 				</el-table-column>
-				<el-table-column label="操作" width="300" :resizable='true' :sortable='true' align="left" header-align="left">
+				<el-table-column min-width="140"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="sendStatus"
+					label="发送状态">
+					<template #default="scope">
+						<el-tag :type="scope.row.sendStatus === '已发送' ? 'success' : scope.row.sendStatus === '发送失败' ? 'danger' : 'warning'">
+							{{scope.row.sendStatus}}
+						</el-tag>
+					</template>
+				</el-table-column>
+				<el-table-column min-width="140"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="sendTimes"
+					label="发送次数">
+					<template #default="scope">
+						{{scope.row.sendTimes || 0}}
+					</template>
+				</el-table-column>
+				<el-table-column min-width="140"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="lastSendTime"
+					label="最后发送时间">
+					<template #default="scope">
+						{{scope.row.lastSendTime}}
+					</template>
+				</el-table-column>
+				<el-table-column min-width="140"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="errorMessage"
+					label="错误信息">
+					<template #default="scope">
+						<el-tooltip :content="scope.row.errorMessage" placement="top">
+							<span>{{scope.row.errorMessage ? scope.row.errorMessage.substring(0, 20) + '...' : ''}}</span>
+						</el-tooltip>
+					</template>
+				</el-table-column>
+				<el-table-column label="操作" width="400" :resizable='true' :sortable='true' align="left" header-align="left">
 					<template #default="scope">
 						<el-button class="view_btn" type="info" v-if=" btnAuth('jiuzhentongzhi','查看')" @click="infoClick(scope.row.id)">
 							<i class="iconfont icon-sousuo2"></i>
@@ -147,13 +195,17 @@
 						</el-button>
 						<el-button class="edit_btn" type="primary" @click="editClick(scope.row.id)" v-if=" btnAuth('jiuzhentongzhi','修改')">
 							<i class="iconfont icon-xiugai5"></i>
-							修改						</el-button>
+							修改							</el-button>
 						<el-button class="del_btn" type="danger" @click="delClick(scope.row.id)"  v-if="btnAuth('jiuzhentongzhi','删除')">
 							<i class="iconfont icon-shanchu4"></i>
-							删除						</el-button>
+							删除							</el-button>
 						<el-button class="cross_btn" v-if="btnAuth('jiuzhentongzhi','签到')" type="success" @click="jiuzhenqiandaoCrossAddOrUpdateHandler(scope.row,'cross','','','','')">
 							<i class="iconfont icon-dingdan3"></i>
 							签到
+						</el-button>
+						<el-button class="retry_btn" type="warning" v-if="scope.row.sendStatus === '发送失败'" @click="retryClick(scope.row.id)">
+							<i class="iconfont icon-shuaxin1"></i>
+							重试发送
 						</el-button>
 					</template>
 				</el-table-column>
@@ -276,6 +328,37 @@
 				data: ids.value
 			}).then(res => {
 				context?.$toolUtil.message('删除成功', 'success',()=>{
+					getList()
+				})
+			})
+		}).catch(_ => {})
+	}
+	
+	// 重试发送通知
+	const retryClick = (id) => {
+		let ids = ref([])
+		if (id) {
+			ids.value = [id]
+		} else {
+			if (selRows.value.length) {
+				for (let x in selRows.value) {
+					ids.value.push(selRows.value[x].id)
+				}
+			} else {
+				return false
+			}
+		}
+		ElMessageBox.confirm(`是否重试发送选中${formName}`, '提示', {
+			confirmButtonText: '是',
+			cancelButtonText: '否',
+			type: 'warning',
+		}).then(() => {
+			context.$http({
+				url: `${tableName}/retry`,
+				method: 'post',
+				data: ids.value
+			}).then(res => {
+				context?.$toolUtil.message('重试发送成功', 'success',()=>{
 					getList()
 				})
 			})

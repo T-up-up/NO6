@@ -255,6 +255,10 @@ CREATE TABLE `jiuzhentongzhi` (
   `zhanghao` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '账号',
   `shouji` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '手机',
   `tongzhibeizhu` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '通知备注',
+  `send_status` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT '待发送' COMMENT '发送状态',
+  `send_times` int(11) DEFAULT 0 COMMENT '发送次数',
+  `last_send_time` datetime DEFAULT NULL COMMENT '最后发送时间',
+  `error_message` longtext COLLATE utf8mb4_unicode_ci COMMENT '错误信息',
   PRIMARY KEY (`id`),
   UNIQUE KEY `tongzhibianhao` (`tongzhibianhao`)
 ) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='就诊通知';
