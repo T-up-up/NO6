@@ -103,6 +103,32 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 					
 	private String tongzhibeizhu;
 	
+	/**
+	 * 发送状态
+	 */
+					
+	private String sendStatus;
+	
+	/**
+	 * 发送次数
+	 */
+					
+	private Integer sendTimes;
+	
+	/**
+	 * 最后发送时间
+	 */
+				
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat  
+	private Date lastSendTime;
+	
+	/**
+	 * 错误信息
+	 */
+					
+	private String errorMessage;
+
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -216,6 +242,54 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	 */
 	public String getTongzhibeizhu() {
 		return tongzhibeizhu;
+	}
+	/**
+	 * 设置：发送状态
+	 */
+	public void setSendStatus(String sendStatus) {
+		this.sendStatus = sendStatus;
+	}
+	/**
+	 * 获取：发送状态
+	 */
+	public String getSendStatus() {
+		return sendStatus;
+	}
+	/**
+	 * 设置：发送次数
+	 */
+	public void setSendTimes(Integer sendTimes) {
+		this.sendTimes = sendTimes;
+	}
+	/**
+	 * 获取：发送次数
+	 */
+	public Integer getSendTimes() {
+		return sendTimes;
+	}
+	/**
+	 * 设置：最后发送时间
+	 */
+	public void setLastSendTime(Date lastSendTime) {
+		this.lastSendTime = lastSendTime;
+	}
+	/**
+	 * 获取：最后发送时间
+	 */
+	public Date getLastSendTime() {
+		return lastSendTime;
+	}
+	/**
+	 * 设置：错误信息
+	 */
+	public void setErrorMessage(String errorMessage) {
+		this.errorMessage = errorMessage;
+	}
+	/**
+	 * 获取：错误信息
+	 */
+	public String getErrorMessage() {
+		return errorMessage;
 	}
 
 }
